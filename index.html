@@ -1,0 +1,1387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#090d16" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="BreatheFree" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>BreatheFree — Offline Quit Smoking & Vaping App</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --surface: #111827;
+      --surface-2: #182234;
+      --border: #243047;
+      --text: #f3f6fc;
+      --muted: #94a3b8;
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.14);
+      --cyan: #06b6d4;
+      --cyan-soft: rgba(6, 182, 212, 0.14);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --rose: #f43f5e;
+      --rose-soft: rgba(244, 63, 94, 0.14);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100dvh;
+      width: 100%;
+      overflow: hidden;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.45;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      max-width: 540px;
+      margin: 0 auto;
+      background: var(--bg);
+      border-left: 1px solid rgba(255,255,255,0.04);
+      border-right: 1px solid rgba(255,255,255,0.04);
+    }
+
+    .topbar {
+      padding: calc(12px + var(--safe-top)) 16px 12px;
+      background: rgba(9, 13, 22, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--emerald), var(--cyan));
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: #04130d;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+    }
+
+    .offline-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--emerald);
+      background: var(--emerald-soft);
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-top: 2px;
+    }
+
+    .offline-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--emerald);
+    }
+
+    .spend-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 11px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: right;
+    }
+
+    .spend-btn span {
+      display: block;
+      font-size: 10px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .viewport {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 16px 96px;
+      scroll-behavior: smooth;
+    }
+
+    .viewport::-webkit-scrollbar {
+      width: 4px;
+    }
+    .viewport::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 4px;
+    }
+
+    .view {
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .stat-val {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .stat-val.emerald { color: var(--emerald); }
+    .stat-val.cyan { color: var(--cyan); }
+    .stat-val.amber { color: var(--amber); }
+
+    .stat-lbl {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--cyan);
+      border: 1px solid var(--border);
+    }
+
+    .sos-banner {
+      background: linear-gradient(145deg, #132136, #0f172a);
+      border: 1px solid rgba(6, 182, 212, 0.35);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .sos-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .sos-header h2 {
+      font-size: 17px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .sos-header p {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .wave-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(9, 13, 22, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+
+    .wave-time {
+      font-size: 24px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--cyan);
+    }
+
+    .wave-sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 11px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--emerald);
+      color: #04130d;
+    }
+
+    .btn-cyan {
+      background: var(--cyan);
+      color: #041418;
+    }
+
+    .btn-ghost {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    .breath-panel {
+      display: none;
+      text-align: center;
+      padding: 16px 10px;
+      background: rgba(9, 13, 22, 0.75);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin-bottom: 12px;
+    }
+
+    .breath-panel.open {
+      display: block;
+    }
+
+    .breath-orb {
+      width: 110px;
+      height: 110px;
+      margin: 8px auto 12px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(16,185,129,0.35), rgba(6,182,212,0.12));
+      border: 2px solid var(--emerald);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 14px;
+      color: #fff;
+      transition: transform 1s ease-in-out, border-color 0.4s ease;
+    }
+
+    .dual-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 4px;
+      margin-bottom: 10px;
+    }
+
+    .dual-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 11px 8px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .dual-btn.active-do {
+      background: var(--cyan-soft);
+      color: var(--cyan);
+      border: 1px solid rgba(6, 182, 212, 0.35);
+    }
+
+    .dual-btn.active-eat {
+      background: var(--amber-soft);
+      color: var(--amber);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .chip-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+    }
+
+    .chip-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      white-space: nowrap;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      border-color: rgba(16, 185, 129, 0.4);
+    }
+
+    .relief-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px;
+      margin-bottom: 10px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .relief-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .icon-do { background: var(--cyan-soft); }
+    .icon-eat { background: var(--amber-soft); }
+
+    .relief-body h4 {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+    .relief-body p {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .relief-why {
+      font-size: 11.5px;
+      color: var(--emerald);
+      background: var(--emerald-soft);
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+
+    .ring-wrap {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .day-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 9px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+
+    .day-card.done {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: linear-gradient(90deg, rgba(16,185,129,0.08), var(--surface));
+    }
+
+    .day-check {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      border: 2px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+      font-weight: 800;
+      color: transparent;
+      flex-shrink: 0;
+    }
+
+    .day-card.done .day-check {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: #04130d;
+    }
+
+    .day-num {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--cyan);
+      text-transform: uppercase;
+    }
+
+    .day-title {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .day-desc {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .milestone {
+      border-left: 2px solid var(--border);
+      padding-left: 14px;
+      margin-left: 6px;
+      padding-bottom: 14px;
+      position: relative;
+    }
+
+    .milestone::before {
+      content: "";
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--border);
+      position: absolute;
+      left: -6px;
+      top: 4px;
+    }
+
+    .milestone.unlocked {
+      border-left-color: var(--emerald);
+    }
+
+    .milestone.unlocked::before {
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+    }
+
+    .milestone-time {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--emerald);
+    }
+
+    .milestone h4 {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .milestone p {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 540px;
+      background: rgba(17, 24, 39, 0.96);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      padding: 8px 10px calc(8px + var(--safe-bottom));
+      display: grid;
+      grid-template-columns: 1fr 1fr auto 1fr 1fr;
+      align-items: center;
+      gap: 4px;
+      z-index: 30;
+    }
+
+    .nav-item {
+      background: none;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 6px 2px;
+    }
+
+    .nav-item.active {
+      color: var(--emerald);
+    }
+
+    .nav-sos {
+      background: linear-gradient(135deg, var(--rose), #e11d48);
+      color: #fff;
+      border: none;
+      width: 54px;
+      height: 54px;
+      border-radius: 18px;
+      margin-top: -22px;
+      font-size: 11px;
+      font-weight: 900;
+      box-shadow: 0 6px 20px rgba(244, 63, 94, 0.45);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.1;
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      z-index: 50;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      width: 100%;
+      max-width: 380px;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+
+    .field input, .field select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 14px;
+    }
+
+    .toast {
+      position: fixed;
+      top: calc(68px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%) translateY(-12px);
+      background: var(--emerald);
+      color: #04130d;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 9px 16px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 60;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo">BF</div>
+        <div>
+          <div class="brand-title">BreatheFree</div>
+          <div class="offline-pill"><span class="offline-dot"></span> 100% Offline Ready</div>
+        </div>
+      </div>
+      <button class="spend-btn" onclick="openSettings()">
+        <strong id="headerSaved">Rs 0 Saved</strong>
+        <span>Tap to set daily cost</span>
+      </button>
+    </header>
+
+    <div id="toast" class="toast">Craving Crushed! +1 Victory</div>
+
+    <main class="viewport">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-val emerald" id="statDays">0/30</div>
+          <div class="stat-lbl">Days Clean</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val cyan" id="statCravings">0</div>
+          <div class="stat-lbl">Cravings Beat</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val amber" id="statMoney">Rs 0</div>
+          <div class="stat-lbl">Money Saved</div>
+        </div>
+      </div>
+
+      <section id="view-craving" class="view active">
+        <div class="sos-banner">
+          <div class="sos-header">
+            <div>
+              <h2>Craving Nicotine Right Now?</h2>
+              <p>A physical craving peaks and fades in <strong>3 minutes</strong>. Pick an action or food below.</p>
+            </div>
+          </div>
+
+          <div class="wave-box">
+            <div>
+              <div class="wave-time" id="waveTimer">03:00</div>
+              <div class="wave-sub">3-Min Craving Wave Countdown</div>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-cyan" id="waveStartBtn" onclick="toggleWaveTimer()">Start</button>
+              <button class="btn btn-ghost" onclick="resetWaveTimer()">Reset</button>
+            </div>
+          </div>
+
+          <div class="btn-row" style="margin-bottom: 10px;">
+            <button class="btn btn-ghost btn-full" onclick="toggleBreathing()">🫁 4-7-8 Breathing Guide</button>
+            <button class="btn btn-ghost btn-full" onclick="shuffleRelief()">🎲 Shuffle Quick Tip</button>
+          </div>
+
+          <div id="breathPanel" class="breath-panel">
+            <div style="font-size:12px; color:var(--muted);">Follow the circle to calm nicotine withdrawal</div>
+            <div id="breathOrb" class="breath-orb">Ready</div>
+            <div id="breathInstruction" style="font-size:13px; font-weight:700; margin-bottom:10px;">Inhale 4s • Hold 7s • Exhale 8s</div>
+            <button class="btn btn-primary" id="breathActionBtn" onclick="toggleBreathCycle()">Begin Breathing</button>
+          </div>
+
+          <button class="btn btn-primary btn-full" onclick="logCravingVictory()">
+            ✓ Craving Passed! Log +1 Victory
+          </button>
+        </div>
+
+        <div class="dual-toggle">
+          <button id="tabDoBtn" class="dual-btn active-do" onclick="switchReliefTab('do')">⚡ DO THIS (Actions)</button>
+          <button id="tabEatBtn" class="dual-btn" onclick="switchReliefTab('eat')">🥗 EAT / DRINK THIS</button>
+        </div>
+
+        <div class="chip-row" id="triggerChips">
+          <button class="chip active" onclick="setTriggerFilter('all', this)">All Triggers</button>
+          <button class="chip" onclick="setTriggerFilter('hand', this)">Hand-to-Mouth</button>
+          <button class="chip" onclick="setTriggerFilter('stress', this)">Stress / Anxiety</button>
+          <button class="chip" onclick="setTriggerFilter('meal', this)">After Eating</button>
+          <button class="chip" onclick="setTriggerFilter('bored', this)">Boredom</button>
+        </div>
+
+        <div id="reliefList"></div>
+      </section>
+
+      <section id="view-challenge" class="view">
+        <div class="card">
+          <div class="ring-wrap">
+            <svg width="74" height="74" viewBox="0 0 80 80">
+              <circle cx="40" cy="40" r="32" fill="none" stroke="#243047" stroke-width="8" />
+              <circle id="progressCircle" cx="40" cy="40" r="32" fill="none" stroke="#10b981" stroke-width="8"
+                stroke-linecap="round" stroke-dasharray="201" stroke-dashoffset="201"
+                transform="rotate(-90 40 40)" />
+              <text id="progressPct" x="40" y="45" text-anchor="middle" fill="#f3f6fc" font-size="15" font-weight="800">0%</text>
+            </svg>
+            <div>
+              <div class="section-title">30-Day Smoke & Vape Reset</div>
+              <p style="font-size:12px; color:var(--muted); margin-top:3px;">
+                Tap each day as you finish it smoke-free and vape-free. Nicotine leaves your bloodstream completely by Day 3.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="chip-row">
+          <button class="chip active" onclick="setPhaseFilter(1, this)">Week 1: Detox</button>
+          <button class="chip" onclick="setPhaseFilter(2, this)">Week 2: Rewire</button>
+          <button class="chip" onclick="setPhaseFilter(3, this)">Week 3: Energy</button>
+          <button class="chip" onclick="setPhaseFilter(4, this)">Week 4: Freedom</button>
+        </div>
+
+        <div id="challengeList"></div>
+      </section>
+
+      <section id="view-health" class="view">
+        <div class="card">
+          <div class="section-head">
+            <div class="section-title">Your Body Healing Timeline</div>
+            <span class="badge" id="unlockBadge">0/6 Unlocked</span>
+          </div>
+          <div id="milestoneList"></div>
+        </div>
+
+        <div class="card">
+          <div class="section-title" style="margin-bottom:8px;">Vaping vs. Smoking Quit Playbook</div>
+          <div class="relief-item" style="margin-bottom:8px;">
+            <div class="relief-icon icon-do">💨</div>
+            <div class="relief-body">
+              <h4>Quitting Vaping (Salt Nic / Disposables)</h4>
+              <p>Vapes deliver ultra-fast nicotine spikes without a natural "end" like a cigarette butt. Keep an ice-water bottle with a straw beside your desk or bed to replace unconscious puffing.</p>
+            </div>
+          </div>
+          <div class="relief-item" style="margin-bottom:0;">
+            <div class="relief-icon icon-eat">🚬</div>
+            <div class="relief-body">
+              <h4>Quitting Cigarettes (Routine Triggers)</h4>
+              <p>Cigarettes tie heavily to post-meal habits and stress breaks. Brush your teeth or chew a cinnamon stick immediately after meals to break the flavor-nicotine association.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-backup" class="view">
+        <div class="card">
+          <div class="section-title" style="margin-bottom:6px;">Offline Storage & Backup</div>
+          <p style="font-size:12.5px; color:var(--muted); margin-bottom:12px;">
+            All your progress is saved privately on your device with zero internet required. Export a backup code anytime so you never lose your streak.
+          </p>
+          <div class="btn-row" style="margin-bottom:10px;">
+            <button class="btn btn-primary btn-full" onclick="exportProgress()">Copy Backup Code</button>
+            <button class="btn btn-ghost btn-full" onclick="importProgress()">Restore Backup</button>
+          </div>
+          <button class="btn btn-ghost btn-full" style="color:var(--rose);" onclick="resetAllData()">Reset All Progress</button>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav">
+      <button class="nav-item active" id="nav-craving" onclick="switchView('craving')">
+        <span>⚡</span>
+        <span>Craving</span>
+      </button>
+      <button class="nav-item" id="nav-challenge" onclick="switchView('challenge')">
+        <span>📅</span>
+        <span>30 Days</span>
+      </button>
+      <button class="nav-sos" onclick="triggerInstantSOS()">
+        <span>SOS</span>
+        <span style="font-size:9px; font-weight:700;">RELIEF</span>
+      </button>
+      <button class="nav-item" id="nav-health" onclick="switchView('health')">
+        <span>🫀</span>
+        <span>Healing</span>
+      </button>
+      <button class="nav-item" id="nav-backup" onclick="switchView('backup')">
+        <span>💾</span>
+        <span>Backup</span>
+      </button>
+    </nav>
+  </div>
+
+  <div id="settingsModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="section-title" style="margin-bottom:12px;">Customize Daily Spend</div>
+      <div class="field">
+        <label>Currency Symbol</label>
+        <select id="currencyInput">
+          <option value="Rs">Rs (PKR / INR)</option>
+          <option value="$">$ (USD)</option>
+          <option value="£">£ (GBP)</option>
+          <option value="€">€ (EUR)</option>
+          <option value="AED">AED</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Average Daily Spend on Vapes / Cigarettes</label>
+        <input type="number" id="spendInput" min="1" placeholder="e.g. 500" />
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary btn-full" onclick="saveSettings()">Save</button>
+        <button class="btn btn-ghost btn-full" onclick="closeSettings()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const RELIEF_ITEMS = [
+      {
+        type: 'do',
+        trigger: 'hand',
+        icon: '🥤',
+        title: 'Ice-Cold Water Through a Straw',
+        desc: 'Take 10 slow, deep sips of ice water using a straw. Mimics the exact hand-to-mouth inhale motion of vaping or smoking.',
+        why: 'Satisfies oral fixation + cools throat hit'
+      },
+      {
+        type: 'do',
+        trigger: 'stress',
+        icon: '🫁',
+        title: '4-7-8 Physiological Sighs',
+        desc: 'Inhale deeply through your nose for 4 seconds, hold for 7 seconds, and exhale slowly through pursed lips for 8 seconds.',
+        why: 'Drops heart rate & cortisol in 60 seconds'
+      },
+      {
+        type: 'do',
+        trigger: 'bored',
+        icon: '💪',
+        title: '60-Second Wall Sit or 20 Pushups',
+        desc: 'Drop and do 15–20 pushups, squats, or a 60-second wall sit right where you stand.',
+        why: 'Triggers natural dopamine & endorphin spike'
+      },
+      {
+        type: 'do',
+        trigger: 'hand',
+        icon: '🖊️',
+        title: 'Pen Spin / Toothpick / Stress Ball Swap',
+        desc: 'Keep a wooden toothpick, coin, or pen in your dominant hand to roll between your fingers whenever your hand reaches for a vape.',
+        why: 'Rewires muscle-memory fidget loop'
+      },
+      {
+        type: 'do',
+        trigger: 'meal',
+        icon: '🪥',
+        title: 'Brush Teeth or Use Mint Mouthwash',
+        desc: 'Immediately after finishing a meal, brush your teeth or rinse with strong mint mouthwash.',
+        why: 'Clean mint palate kills post-meal smoke urge'
+      },
+      {
+        type: 'do',
+        trigger: 'stress',
+        icon: '🧊',
+        title: 'Splash Ice-Cold Water on Face & Wrists',
+        desc: 'Run cold tap water over your wrists and splash your face for 15 seconds.',
+        why: 'Activates dive reflex to reset nervous system'
+      },
+      {
+        type: 'do',
+        trigger: 'bored',
+        icon: '👀',
+        title: '5-4-3-2-1 Sensory Grounding',
+        desc: 'Name 5 things you see, 4 you can touch, 3 you hear, 2 you smell, and 1 you taste.',
+        why: 'Interrupts obsessive nicotine thought loop'
+      },
+      {
+        type: 'eat',
+        trigger: 'hand',
+        icon: '🌿',
+        title: 'Chew a Cinnamon Stick or Sugar-Free Cinnamon Gum',
+        desc: 'Bite or suck on a raw cinnamon stick (or spicy cinnamon gum) for a warm, sharp throat sensation.',
+        why: 'Mimics the throat hit of a vape/cigarette'
+      },
+      {
+        type: 'eat',
+        trigger: 'meal',
+        icon: '🥕',
+        title: 'Crunchy Carrot, Cucumber, or Celery Sticks',
+        desc: 'Keep cold, crisp veggie sticks ready to crunch on when watching screens or after lunch/dinner.',
+        why: 'Releases jaw tension + zero-calorie crunch'
+      },
+      {
+        type: 'eat',
+        trigger: 'stress',
+        icon: '🍫',
+        title: '1–2 Squares of 70%+ Dark Chocolate',
+        desc: 'Let a small piece of dark chocolate melt slowly on your tongue instead of reaching for nicotine.',
+        why: 'Boosts natural dopamine & serotonin'
+      },
+      {
+        type: 'eat',
+        trigger: 'hand',
+        icon: '🌻',
+        title: 'Roasted In-Shell Sunflower Seeds or Pistachios',
+        desc: 'Crack open each shell one by one with your fingers and teeth.',
+        why: 'Occupies hands and mouth for 10+ minutes'
+      },
+      {
+        type: 'eat',
+        trigger: 'bored',
+        icon: '🍇',
+        title: 'Frozen Grapes or Crisp Apple Slices',
+        desc: 'Pop cold frozen grapes or sliced apples to counter the mild blood-sugar dip caused by nicotine withdrawal.',
+        why: 'Stabilizes blood sugar & stops irritability'
+      },
+      {
+        type: 'eat',
+        trigger: 'meal',
+        icon: '🍵',
+        title: 'Hot Peppermint or Ginger-Lemon Tea',
+        desc: 'Sip hot herbal tea slowly instead of stepping outside for a smoke break.',
+        why: 'Soothes throat & replaces break ritual'
+      },
+      {
+        type: 'eat',
+        trigger: 'stress',
+        icon: '🍋',
+        title: 'Ice Water with Fresh Lemon & Mint',
+        desc: 'Drink a tall glass of cold lemon-mint water whenever an urge strikes.',
+        why: 'Flushes nicotine metabolites faster'
+      }
+    ];
+
+    const CHALLENGE_DAYS = [
+      { day: 1, phase: 1, title: 'Purge All Vapes, Pods & Lighters', desc: 'Throw away every device, charger, coil, and ashtray so zero emergency stash exists.' },
+      { day: 2, phase: 1, title: 'Hydration Flush (2.5L Water)', desc: 'Drink water with lemon every hour to accelerate nicotine clearance from your kidneys.' },
+      { day: 3, phase: 1, title: 'Conquer Peak Withdrawal Day', desc: 'By tonight, 100% of nicotine has left your bloodstream. Use the 3-min timer for every wave.' },
+      { day: 4, phase: 1, title: 'Change Your Morning Routine', desc: 'Replace your first morning puff/smoke with cold water, stretching, or hot herbal tea.' },
+      { day: 5, phase: 1, title: 'Stock Your Craving Kit', desc: 'Keep cinnamon gum, dark chocolate, and crunchy snacks in your pocket, bag, and desk.' },
+      { day: 6, phase: 1, title: 'After-Meal Walk or Toothbrush Rule', desc: 'Stand up immediately after eating—never linger in your usual smoking/vaping spot.' },
+      { day: 7, phase: 1, title: '1 Full Week Clean Milestone!', desc: '7 days nicotine-free! Notice sharper taste and smell returning today.' },
+      { day: 8, phase: 2, title: 'Identify Your #1 Trigger Time', desc: 'Notice whether stress, driving, gaming, or late-night scrolling triggers urges most.' },
+      { day: 9, phase: 2, title: '20-Minute Brisk Walk or Cardio', desc: 'Boost lung circulation and trigger natural endorphins to lift brain fog.' },
+      { day: 10, phase: 2, title: 'Deep Lung Expansion Session', desc: 'Complete 3 rounds of 4-7-8 breathing to clear stale air from lower lung alveoli.' },
+      { day: 11, phase: 2, title: 'Audit Your Caffeine Intake', desc: 'Without nicotine, caffeine hits twice as hard—cut coffee/energy drinks by 30% to stay calm.' },
+      { day: 12, phase: 2, title: 'Social Hangout Gameplan', desc: 'Keep a cold drink in your hand around friends who vape or smoke.' },
+      { day: 13, phase: 2, title: 'Wash Smoke/Vape Residue Fabrics', desc: 'Wash hoodies, bedsheets, and car mats so old scent cues do not spark subconscious cravings.' },
+      { day: 14, phase: 2, title: '2 Weeks Clean — Circulation Boost!', desc: '14 days! Walking and climbing stairs already feel noticeably easier.' },
+      { day: 15, phase: 3, title: 'Reward Yourself With Saved Cash', desc: 'Use a portion of your saved money on a healthy meal, book, or gear upgrade.' },
+      { day: 16, phase: 3, title: 'Screen-Time Hand Swap', desc: 'Keep a stress ball or water bottle beside your keyboard/controller during long sessions.' },
+      { day: 17, phase: 3, title: 'Stress Reset Without Nicotine', desc: 'Next time frustration hits, take 5 slow breaths instead of numbing it with nicotine.' },
+      { day: 18, phase: 3, title: 'Protein + Complex Carb Breakfast', desc: 'Keep dopamine and blood sugar steady all morning so cravings stay silent.' },
+      { day: 19, phase: 3, title: 'Lung Cilia Recovery Day', desc: 'Tiny hair-like cilia in your airways are regrowing and clearing trapped mucus.' },
+      { day: 20, phase: 3, title: 'Check Your Resting Heart Rate', desc: 'Notice how much calmer and steadier your pulse feels without nicotine stimulants.' },
+      { day: 21, phase: 3, title: '3 Weeks Clean — Brain Receptors Reset!', desc: '21 days! Your brain acetylcholine receptors have normalized to baseline levels.' },
+      { day: 22, phase: 4, title: 'Guard Against "Just One Puff" Trap', desc: 'One hit reactivates dormant nicotine receptors. Protect your 3-week streak.' },
+      { day: 23, phase: 4, title: 'Sleep Quality Check-In', desc: 'Enjoy deeper REM sleep without overnight nicotine withdrawal waking you up.' },
+      { day: 24, phase: 4, title: 'Endurance Test Workout', desc: 'Push a workout, run, or sports match and feel your upgraded oxygen capacity.' },
+      { day: 25, phase: 4, title: 'Help or Encourage Someone Else', desc: 'Share a tip that worked for you—reinforcing your identity locks in long-term freedom.' },
+      { day: 26, phase: 4, title: 'Clear Skin & Hydration Focus', desc: 'Improved micro-circulation brings oxygen and nutrients back to your skin.' },
+      { day: 27, phase: 4, title: 'Write Down Your Top 3 Wins', desc: 'Note how your breathing, wallet, and focus have improved since Day 1.' },
+      { day: 28, phase: 4, title: '4 Full Weeks Smoke & Vape-Free!', desc: '28 days! Cravings are now rare, brief, and effortless to dismiss.' },
+      { day: 29, phase: 4, title: 'Set Your 90-Day Next Milestone', desc: 'Plan what you will do with 3 months of saved money and peak lung stamina.' },
+      { day: 30, phase: 4, title: 'Day 30 Graduate — You Are Free!', desc: '30 days complete! You broke the chemical addiction and built a stronger habit system.' }
+    ];
+
+    const MILESTONES = [
+      { reqDays: 0, time: '20 Minutes', title: 'Heart Rate & Blood Pressure Drop', desc: 'Your pulse begins returning toward normal resting levels immediately.' },
+      { reqDays: 1, time: '24 Hours', title: 'Carbon Monoxide Cleared', desc: 'Blood oxygen levels rise back to normal; lungs begin clearing debris.' },
+      { reqDays: 2, time: '48 Hours', title: 'Taste & Smell Nerve Endings Heal', desc: 'Food tastes richer and scents become sharper as nerve endings regrow.' },
+      { reqDays: 3, time: '72 Hours', title: '100% Nicotine-Free & Bronchial Tubes Relax', desc: 'Physical nicotine leaves your body; breathing feels deeper and easier.' },
+      { reqDays: 14, time: '2 Weeks', title: 'Circulation & Stamina Surge', desc: 'Blood flow improves across muscles and skin; exercise feels lighter.' },
+      { reqDays: 30, time: '30 Days', title: 'Lung Function & Cilia Regrowth', desc: 'Coughing and shortness of breath drop sharply as airways self-clean.' }
+    ];
+
+    const STORAGE_KEY = 'breathefree_offline_state_v1';
+    let state = {
+      completedDays: [],
+      cravingsCrushed: 0,
+      dailySpend: 500,
+      currency: 'Rs'
+    };
+
+    let currentReliefTab = 'do';
+    let currentTrigger = 'all';
+    let currentPhase = 1;
+
+    let waveSeconds = 180;
+    let waveInterval = null;
+    let breathInterval = null;
+    let breathRunning = false;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          state = { ...state, ...JSON.parse(raw) };
+        }
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+      updateStatsUI();
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function updateStatsUI() {
+      const daysCount = state.completedDays.length;
+      const saved = daysCount * state.dailySpend;
+      document.getElementById('statDays').textContent = `${daysCount}/30`;
+      document.getElementById('statCravings').textContent = state.cravingsCrushed;
+      document.getElementById('statMoney').textContent = `${state.currency} ${saved.toLocaleString()}`;
+      document.getElementById('headerSaved').textContent = `${state.currency} ${saved.toLocaleString()} Saved`;
+
+      const pct = Math.round((daysCount / 30) * 100);
+      const offset = 201 - (201 * pct) / 100;
+      const circle = document.getElementById('progressCircle');
+      if (circle) {
+        circle.style.strokeDashoffset = offset;
+        document.getElementById('progressPct').textContent = `${pct}%`;
+      }
+
+      renderMilestones();
+    }
+
+    function switchView(viewName) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      document.getElementById(`view-${viewName}`).classList.add('active');
+      const nav = document.getElementById(`nav-${viewName}`);
+      if (nav) nav.classList.add('active');
+    }
+
+    function triggerInstantSOS() {
+      switchView('craving');
+      document.querySelector('.viewport').scrollTo({ top: 0, behavior: 'smooth' });
+      if (!waveInterval) toggleWaveTimer();
+      showToast('3-Min Craving Shield Activated');
+    }
+
+    function switchReliefTab(tab) {
+      currentReliefTab = tab;
+      document.getElementById('tabDoBtn').className = tab === 'do' ? 'dual-btn active-do' : 'dual-btn';
+      document.getElementById('tabEatBtn').className = tab === 'eat' ? 'dual-btn active-eat' : 'dual-btn';
+      renderReliefList();
+    }
+
+    function setTriggerFilter(trigger, btn) {
+      currentTrigger = trigger;
+      document.querySelectorAll('#triggerChips .chip').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      renderReliefList();
+    }
+
+    function renderReliefList(singleRandomItem = null) {
+      const container = document.getElementById('reliefList');
+      let items = singleRandomItem
+        ? [singleRandomItem]
+        : RELIEF_ITEMS.filter(item =>
+            item.type === currentReliefTab &&
+            (currentTrigger === 'all' || item.trigger === currentTrigger)
+          );
+
+      container.innerHTML = items.map(item => `
+        <div class="relief-item">
+          <div class="relief-icon ${item.type === 'do' ? 'icon-do' : 'icon-eat'}">${item.icon}</div>
+          <div class="relief-body">
+            <h4>${item.title}</h4>
+            <p>${item.desc}</p>
+            <span class="relief-why">✓ ${item.why}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function shuffleRelief() {
+      const pool = RELIEF_ITEMS.filter(i => i.type === currentReliefTab);
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      renderReliefList(pick);
+      showToast(`Quick ${currentReliefTab === 'do' ? 'Action' : 'Food/Drink'} Picked!`);
+    }
+
+    function logCravingVictory() {
+      state.cravingsCrushed += 1;
+      saveState();
+      showToast(`Craving Crushed! Total: ${state.cravingsCrushed}`);
+    }
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function toggleWaveTimer() {
+      const btn = document.getElementById('waveStartBtn');
+      if (waveInterval) {
+        clearInterval(waveInterval);
+        waveInterval = null;
+        btn.textContent = 'Resume';
+        return;
+      }
+      btn.textContent = 'Pause';
+      waveInterval = setInterval(() => {
+        waveSeconds--;
+        document.getElementById('waveTimer').textContent = formatTime(waveSeconds);
+        if (waveSeconds <= 0) {
+          clearInterval(waveInterval);
+          waveInterval = null;
+          waveSeconds = 180;
+          document.getElementById('waveTimer').textContent = '03:00';
+          btn.textContent = 'Start';
+          logCravingVictory();
+        }
+      }, 1000);
+    }
+
+    function resetWaveTimer() {
+      clearInterval(waveInterval);
+      waveInterval = null;
+      waveSeconds = 180;
+      document.getElementById('waveTimer').textContent = '03:00';
+      document.getElementById('waveStartBtn').textContent = 'Start';
+    }
+
+    function toggleBreathing() {
+      document.getElementById('breathPanel').classList.toggle('open');
+    }
+
+    function toggleBreathCycle() {
+      const orb = document.getElementById('breathOrb');
+      const inst = document.getElementById('breathInstruction');
+      const btn = document.getElementById('breathActionBtn');
+
+      if (breathRunning) {
+        clearInterval(breathInterval);
+        breathRunning = false;
+        orb.style.transform = 'scale(1)';
+        orb.textContent = 'Ready';
+        inst.textContent = 'Inhale 4s • Hold 7s • Exhale 8s';
+        btn.textContent = 'Begin Breathing';
+        return;
+      }
+
+      breathRunning = true;
+      btn.textContent = 'Stop';
+      let sec = 0;
+
+      const updateBreath = () => {
+        const cycle = sec % 19;
+        if (cycle < 4) {
+          orb.style.transform = 'scale(1.24)';
+          orb.style.borderColor = '#10b981';
+          orb.textContent = `Inhale ${4 - cycle}s`;
+          inst.textContent = 'Breathe in slowly through your nose...';
+        } else if (cycle < 11) {
+          orb.style.transform = 'scale(1.24)';
+          orb.style.borderColor = '#06b6d4';
+          orb.textContent = `Hold ${11 - cycle}s`;
+          inst.textContent = 'Hold gently...';
+        } else {
+          orb.style.transform = 'scale(0.88)';
+          orb.style.borderColor = '#f59e0b';
+          orb.textContent = `Exhale ${19 - cycle}s`;
+          inst.textContent = 'Exhale slowly through pursed lips...';
+        }
+        sec++;
+      };
+
+      updateBreath();
+      breathInterval = setInterval(updateBreath, 1000);
+    }
+
+    function setPhaseFilter(phase, btn) {
+      currentPhase = phase;
+      btn.parentElement.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      renderChallengeList();
+    }
+
+    function toggleDay(dayNum) {
+      const idx = state.completedDays.indexOf(dayNum);
+      if (idx > -1) {
+        state.completedDays.splice(idx, 1);
+      } else {
+        state.completedDays.push(dayNum);
+        showToast(`Day ${dayNum} Completed!`);
+      }
+      saveState();
+      renderChallengeList();
+    }
+
+    function renderChallengeList() {
+      const container = document.getElementById('challengeList');
+      const days = CHALLENGE_DAYS.filter(d => d.phase === currentPhase);
+      container.innerHTML = days.map(d => {
+        const isDone = state.completedDays.includes(d.day);
+        return `
+          <div class="day-card ${isDone ? 'done' : ''}" onclick="toggleDay(${d.day})">
+            <div class="day-check">✓</div>
+            <div>
+              <div class="day-num">Day ${d.day}</div>
+              <div class="day-title">${d.title}</div>
+              <div class="day-desc">${d.desc}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderMilestones() {
+      const daysDone = state.completedDays.length;
+      let unlockedCount = 0;
+      const html = MILESTONES.map(m => {
+        const unlocked = daysDone >= m.reqDays;
+        if (unlocked) unlockedCount++;
+        return `
+          <div class="milestone ${unlocked ? 'unlocked' : ''}">
+            <div class="milestone-time">${m.time} ${unlocked ? '• Unlocked' : `• Day ${m.reqDays}`}</div>
+            <h4>${m.title}</h4>
+            <p>${m.desc}</p>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('milestoneList').innerHTML = html;
+      document.getElementById('unlockBadge').textContent = `${unlockedCount}/${MILESTONES.length} Unlocked`;
+    }
+
+    function openSettings() {
+      document.getElementById('currencyInput').value = state.currency;
+      document.getElementById('spendInput').value = state.dailySpend;
+      document.getElementById('settingsModal').classList.add('open');
+    }
+
+    function closeSettings() {
+      document.getElementById('settingsModal').classList.remove('open');
+    }
+
+    function saveSettings() {
+      const cur = document.getElementById('currencyInput').value;
+      const val = parseFloat(document.getElementById('spendInput').value);
+      if (val > 0) {
+        state.currency = cur;
+        state.dailySpend = val;
+        saveState();
+        showToast('Daily Spend Updated');
+      }
+      closeSettings();
+    }
+
+    function exportProgress() {
+      const code = btoa(JSON.stringify(state));
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(code);
+        showToast('Backup Code Copied!');
+      } else {
+        prompt('Copy your backup code:', code);
+      }
+    }
+
+    function importProgress() {
+      const code = prompt('Paste your BreatheFree backup code:');
+      if (!code) return;
+      try {
+        const parsed = JSON.parse(atob(code.trim()));
+        if (Array.isArray(parsed.completedDays)) {
+          state = { ...state, ...parsed };
+          saveState();
+          renderChallengeList();
+          showToast('Progress Restored!');
+        }
+      } catch (e) {
+        alert('Invalid backup code.');
+      }
+    }
+
+    function resetAllData() {
+      if (confirm('Reset all completed days and craving counters?')) {
+        state.completedDays = [];
+        state.cravingsCrushed = 0;
+        saveState();
+        renderChallengeList();
+        showToast('Progress Reset');
+      }
+    }
+
+    loadState();
+    updateStatsUI();
+    renderReliefList();
+    renderChallengeList();
+
+    if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
